@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LHM – open in the app</title>
+<!--
+  Upload as public_html/auth/index.html → https://lovewaveharmonymusic.com/auth/
+  Fallback for LHM account email links (docs/EMAIL_SETUP.md, "Links open the app"). Supabase lands
+  here only when it cannot send the link straight to the app. The sign-in tokens are in the URL
+  fragment (#…), which browsers never send to the server, so they never reach Hostinger's logs.
+  This page hands them to the app (lhm://auth/callback#…) and removes them from the address bar.
+  No external scripts, fonts, cookies or tracking.
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #181123; color: #F5F0E7; padding: 32px 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  main { width: 100%; max-width: 440px; text-align: center; }
+  img { display: block; width: 160px; height: 160px; margin: 0 auto 24px; }
+  .card { background: #281F34; border-radius: 16px; padding: 28px 24px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 26px; line-height: 34px; margin: 0 0 12px; }
+  p { margin: 0 0 12px; font-size: 16px; line-height: 24px; }
+  .muted { color: #C5B9C6; font-size: 14px; line-height: 21px; }
+  .btn {
+    display: inline-block; min-height: 48px; margin: 16px 0 20px; padding: 14px 32px;
+    background: #C9A966; color: #171020; border-radius: 999px; font-weight: 600; font-size: 16px;
+    text-decoration: none;
+  }
+  .btn:active { background: #B4965E; }
+  footer { margin-top: 24px; font-size: 12px; color: #C5B9C6; }
+  footer a { color: #C5B9C6; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/email/lhm-email-badge-600.png" alt="LHM – Lovewave Harmony Music" width="160" height="160">
+  <div class="card">
+    <!-- Link with sign-in data -->
+    <section id="open" hidden>
+      <h1 id="open-title">Almost there</h1>
+      <p id="open-text">Tap the button to finish in the LHM app.</p>
+      <a class="btn" id="open-btn" href="lhm://auth/callback">Open in the LHM app</a>
+      <p class="muted">Open this page on the iPhone or Android phone where LHM is installed. The link works once and expires in 1 hour.</p>
+      <p class="muted" id="desktop-note" hidden>You seem to be on a computer: open the email on your phone instead and tap its button there.</p>
+    </section>
+    <!-- Expired / already used -->
+    <section id="expired" hidden>
+      <h1>This link has expired</h1>
+      <p>Email links work once and only for 1 hour.</p>
+      <p class="muted">Open LHM and ask for a new one: <strong>Sign in → Forgot password?</strong> for a new password, or sign in again to get a new confirmation email.</p>
+    </section>
+    <!-- No link data (someone opened /auth/ directly) -->
+    <section id="empty" hidden>
+      <h1>LHM</h1>
+      <p>This page opens links from LHM account emails.</p>
+      <p class="muted">Please tap the button in the email on the phone where LHM is installed.</p>
+    </section>
+  </div>
+  <footer>Lovewave Harmony Music · <a href="/privacy/">Privacy Policy</a></footer>
+</main>
+<script>
+(function () {
+  var hash = location.hash.replace(/^#/, '');
+  var query = location.search.replace(/^\?/, '');
+  var p = new URLSearchParams(query);
+  new URLSearchParams(hash).forEach(function (v, k) { p.set(k, v); });
+
+  // Remove tokens from the address bar and history (they stay only in this page's memory).
+  if (hash || query) history.replaceState(null, '', location.pathname);
+
+  function show(id) { document.getElementById(id).hidden = false; }
+
+  if (p.get('error') || p.get('error_description')) { show('expired'); return; }
+
+  var hasSession = p.get('access_token') && p.get('refresh_token');
+  var hasCode = p.get('code');
+  if (!hasSession && !hasCode) { show('empty'); return; }
+
+  var target = hasSession ? 'lhm://auth/callback#' + hash : 'lhm://auth/callback?' + query;
+  document.getElementById('open-btn').href = target;
+
+  var type = p.get('type');
+  if (type === 'recovery') {
+    document.getElementById('open-title').textContent = 'Choose a new password';
+    document.getElementById('open-text').textContent = 'Tap the button to set your new password in the LHM app.';
+  } else if (type === 'signup' || type === 'email') {
+    document.getElementById('open-title').textContent = 'Your email is confirmed';
+    document.getElementById('open-text').textContent = 'Tap the button to open LHM and start listening.';
+  }
+  if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) show('desktop-note');
+  show('open');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#181123">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.r2.cloudflarestorage.com; media-src https://*.r2.cloudflarestorage.com; connect-src https://edobnujwlfgrxbledwcb.supabase.co; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>A song for you 💛 – LHM</title>
+<meta property="og:title" content="A song for you 💛">
+<meta property="og:description" content="Someone dedicated a song to you on LHM.">
+<meta property="og:image" content="https://lovewaveharmonymusic.com/email/lhm-email-badge-600.png">
+<!--
+  Upload as public_html/d/index.html → https://lovewaveharmonymusic.com/d/<slug>
+  (plus public_html/d/.htaccess from docs/web/d-htaccess, which sends every /d/<slug> here).
+  "Dedicate this song" (DECISIONS D31): reads the slug from the address, asks the Edge Function
+  get-dedication for the card, shows it with a 90-second preview clip. Private: no index, no
+  cookies, no tracking, no external scripts or fonts. The message is never written into the page
+  as HTML (textContent only), so nothing a sender types can run as code.
+-->
+<style>
+  :root { color-scheme: dark; --accent: #C9A966; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; justify-content: center;
+    background: #181123; color: #F5F0E7; padding: 28px 18px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  main { width: 100%; max-width: 440px; text-align: center; }
+  .badge { display: block; width: 88px; height: 88px; margin: 0 auto 20px; }
+  .card {
+    background: linear-gradient(160deg, #281F34 0%, #181123 100%);
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    border-radius: 16px; padding: 26px 22px;
+    box-shadow: 0 8px 32px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .occasion { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #C5B9C6; font-weight: 600; margin: 0 0 6px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
+    font-size: 26px; line-height: 33px; margin: 4px 0 18px; color: var(--accent);
+  }
+  .cover { width: 168px; height: 168px; border-radius: 10px; object-fit: cover; display: block; margin: 0 auto 12px; background: #231622; }
+  .track { font-weight: 600; font-size: 17px; margin: 0 0 2px; }
+  .album { color: #C5B9C6; font-size: 14px; margin: 0 0 18px; }
+  .message { font-style: italic; font-size: 17px; line-height: 26px; margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .from { color: #C5B9C6; font-size: 14px; margin: 0; }
+  .player { margin: 20px 0 4px; display: flex; align-items: center; gap: 14px; }
+  .play {
+    flex: none; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #C9A966; color: #171020; font-size: 22px; line-height: 56px;
+  }
+  .play:active { background: #B4965E; }
+  .bar { flex: 1; height: 4px; border-radius: 2px; background: #3A2F45; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: #C9A966; }
+  .time { flex: none; width: 44px; font-size: 13px; color: #C5B9C6; font-variant-numeric: tabular-nums; }
+  .hint { color: #C5B9C6; font-size: 13px; margin: 4px 0 0; }
+  .btn {
+    display: block; min-height: 50px; margin: 12px 0 0; padding: 15px 24px; border-radius: 999px;
+    font-weight: 600; font-size: 16px; text-decoration: none; text-align: center;
+  }
+  .primary { background: #C9A966; color: #171020; }
+  .primary:active { background: #B4965E; }
+  .outline { border: 1px solid rgba(201,169,102,.6); color: #F5F0E7; }
+  .stores { margin-top: 26px; }
+  .stores p { margin: 0 0 4px; font-size: 15px; }
+  .muted { color: #C5B9C6; font-size: 14px; line-height: 21px; }
+  footer { margin-top: 28px; font-size: 12px; color: #C5B9C6; }
+  footer a { color: #C5B9C6; }
+  .skeleton { height: 420px; border-radius: 16px; background: #281F34; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="badge" src="/email/lhm-email-badge-600.png" alt="LHM – Lovewave Harmony Music" width="88" height="88">
+
+  <div class="skeleton" id="loading" aria-label="Loading your dedication"></div>
+
+  <section id="card-wrap" hidden>
+    <article class="card" id="card">
+      <p class="occasion" id="occasion" hidden></p>
+      <h1 id="headline"></h1>
+      <img class="cover" id="cover" alt="" hidden>
+      <p class="track" id="track"></p>
+      <p class="album" id="album"></p>
+      <p class="message" id="message" hidden></p>
+      <p class="from" id="from"></p>
+
+      <div id="player-wrap" hidden>
+        <div class="player">
+          <button class="play" id="play" type="button" aria-label="Play a 90-second preview">▶</button>
+          <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
+          <span class="time" id="time">1:30</span>
+        </div>
+        <p class="hint">90-second preview · the full song is in the LHM app</p>
+        <audio id="audio" preload="none"></audio>
+      </div>
+    </article>
+
+    <a class="btn primary" id="open-app" href="#">Open in LHM</a>
+    <div class="stores">
+      <p>New to LHM? It’s free.</p>
+      <a class="btn outline" id="ios" href="https://lovewaveharmonymusic.com/" rel="noopener">Get LHM free on the App Store</a>
+      <a class="btn outline" id="android" href="https://lovewaveharmonymusic.com/" rel="noopener">Get LHM free on Google Play</a>
+      <p class="muted" id="stores-soon">LHM arrives in the stores soon.</p>
+    </div>
+  </section>
+
+  <section class="card" id="gone" hidden>
+    <h1 style="color:#F5F0E7">This dedication isn’t available</h1>
+    <p class="muted">The link may have expired (dedications last 90 days) or the sender removed it.</p>
+    <a class="btn primary" href="https://lovewaveharmonymusic.com/">Discover LHM</a>
+  </section>
+
+  <section class="card" id="error" hidden>
+    <h1 style="color:#F5F0E7">Something went wrong</h1>
+    <p class="muted">Please check your connection and reload the page.</p>
+  </section>
+
+  <footer>Lovewave Harmony Music · <a href="/privacy/">Privacy Policy</a></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var FUNCTION_URL = 'https://edobnujwlfgrxbledwcb.supabase.co/functions/v1/get-dedication';
+  var ACCENTS = { // = occasionAccents in src/theme/tokens.ts (Supporters' cards only)
+    birthday: '#E3C47E', anniversary: '#C98B8B', just_because: '#C9A966',
+    christmas: '#7FBF95', thinking_of_you: '#A99BD3', custom: '#C9A966'
+  };
+  var LABELS = {
+    birthday: 'Birthday', anniversary: 'Anniversary', just_because: 'Just because',
+    christmas: 'Christmas', thinking_of_you: 'Thinking of you', custom: 'Special day'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id) { $('loading').hidden = true; $(id).hidden = false; };
+  var text = function (id, value) { $(id).textContent = value; };
+
+  var m = location.pathname.match(/^\/d\/([A-Za-z0-9]{10})\/?$/);
+  if (!m) { show('gone'); return; }
+  var slug = m[1];
+
+  fetch(FUNCTION_URL + '?slug=' + encodeURIComponent(slug), { method: 'GET', credentials: 'omit' })
+    .then(function (res) {
+      if (res.status === 404 || res.status === 400) { show('gone'); return null; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (d) { if (d) render(d); })
+    .catch(function () { show('error'); });
+
+  function render(d) {
+    if (d.themed && ACCENTS[d.occasion]) document.documentElement.style.setProperty('--accent', ACCENTS[d.occasion]);
+    if (d.occasion && LABELS[d.occasion]) { text('occasion', LABELS[d.occasion]); $('occasion').hidden = false; }
+    text('headline', d.fromName + ' dedicated this song to you');
+    document.title = 'A song for ' + d.toName + ' 💛 – LHM';
+    text('track', d.track.title);
+    text('album', d.track.album || '');
+    if (d.track.coverUrl) {
+      $('cover').src = d.track.coverUrl; $('cover').alt = 'Cover of ' + d.track.title; $('cover').hidden = false;
+    }
+    if (d.message) { text('message', '“' + d.message + '”'); $('message').hidden = false; }
+    text('from', 'For ' + d.toName + ', with love from ' + d.fromName);
+
+    $('open-app').href = d.appLink;
+    var stores = d.storeLinks || {};
+    if (stores.ios) $('ios').href = stores.ios;
+    if (stores.android) $('android').href = stores.android;
+    $('stores-soon').hidden = !!(stores.ios || stores.android);
+    var ua = navigator.userAgent;
+    if (/android/i.test(ua)) $('ios').hidden = true;
+    else if (/iphone|ipad|ipod/i.test(ua)) $('android').hidden = true;
+
+    if (d.previewUrl) setupPlayer(d.previewUrl, d.previewStartSec || 0, d.previewSeconds || 90);
+    show('card-wrap');
+  }
+
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+
+  // The clip is already the 90-s preview; the window is enforced here as well.
+  function setupPlayer(url, start, length) {
+    var audio = $('audio'), btn = $('play');
+    audio.src = url;
+    $('player-wrap').hidden = false;
+    var end = start + length;
+    function stop() { audio.pause(); audio.currentTime = start; }
+    btn.addEventListener('click', function () {
+      if (audio.paused) {
+        if (audio.currentTime < start || audio.currentTime >= end) audio.currentTime = start;
+        audio.play().catch(function () {});
+      } else audio.pause();
+    });
+    audio.addEventListener('play', function () { btn.textContent = '❚❚'; btn.setAttribute('aria-label', 'Pause'); });
+    audio.addEventListener('pause', function () { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Play a 90-second preview'); });
+    audio.addEventListener('ended', stop);
+    audio.addEventListener('timeupdate', function () {
+      var t = audio.currentTime - start;
+      if (audio.currentTime >= end) { stop(); t = 0; }
+      $('fill').style.width = Math.min(100, (t / length) * 100) + '%';
+      text('time', fmt(length - t));
+    });
+  }
+})();
+</script>
+</body>
+</html>

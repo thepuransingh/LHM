@@ -1,0 +1,13 @@
+# Upload as public_html/d/.htaccess (next to public_html/d/index.html).
+# Every https://lovewaveharmonymusic.com/d/<slug> shows /d/index.html; the address bar keeps the slug.
+Options -Indexes
+RewriteEngine On
+RewriteBase /d/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^[A-Za-z0-9]{10}/?$ index.html [L]
+
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Referrer-Policy "no-referrer"
+  Header set Cache-Control "no-store"
+</IfModule>
