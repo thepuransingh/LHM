@@ -1,0 +1,22 @@
+# Upload as public_html/.well-known/.htaccess (Step 13: Universal Links / App Links).
+# Apple fetches https://lovewaveharmonymusic.com/.well-known/apple-app-site-association: it must be
+# served directly (no redirect), over HTTPS, as application/json. The file has no extension, so
+# the server would otherwise guess text/plain or application/octet-stream.
+Options -Indexes
+
+<Files "apple-app-site-association">
+  ForceType application/json
+</Files>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^(apple-app-site-association|assetlinks\.json)$">
+    Header set Content-Type "application/json"
+    Header set Cache-Control "max-age=3600"
+  </FilesMatch>
+</IfModule>
+
+# Never rewrite or redirect these two files (e.g. a site-wide WordPress or www rule).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(apple-app-site-association|assetlinks\.json)$ - [L]
+</IfModule>
