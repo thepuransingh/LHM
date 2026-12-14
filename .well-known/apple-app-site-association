@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["5343L4S7TF.com.lovewaveharmonymusic.lhm"],
+        "components": [
+          {
+            "/": "/d/*",
+            "comment": "Dedication links open in LHM (Step 13). Nothing else on the site does."
+          }
+        ]
+      }
+    ]
+  }
+}
