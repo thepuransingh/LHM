@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#181123">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LHM – the home of Lovewave Harmony Music</title>
+<meta name="description" content="Original Soul &amp; Motown. Free to listen, pay to belong. Get the LHM app for iPhone.">
+<link rel="canonical" href="https://lovewaveharmonymusic.com/app/">
+<meta property="og:title" content="LHM – the home of Lovewave Harmony Music">
+<meta property="og:description" content="Original Soul &amp; Motown. Free to listen, pay to belong.">
+<meta property="og:url" content="https://lovewaveharmonymusic.com/app/">
+<meta property="og:image" content="https://lovewaveharmonymusic.com/email/lhm-email-badge-600.png">
+<meta name="apple-itunes-app" content="app-id=6842094799">
+<!--
+  Landing page for the LHM app (Step 12c). Hand-maintained: "npm run legal:build" keeps this
+  folder as it is. Upload docs/web/site/app/ as public_html/app/
+  → https://lovewaveharmonymusic.com/app/
+  Store links live in smart-link.js (APP_STORE_URL, PLAY_URL, TESTFLIGHT_URL); the App Store href
+  below is only the fallback when scripts are off. See docs/MARKETING.md.
+-->
+<script src="/app/smart-link.js"></script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; justify-content: center;
+    background: #181123; color: #F5F0E7; padding: 28px 18px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  main { width: 100%; max-width: 760px; }
+  a:focus-visible { outline: 2px solid #C9A966; outline-offset: 2px; }
+  .hero { text-align: center; margin: 0 0 32px; }
+  .badge { display: block; width: 120px; height: 120px; margin: 0 auto 20px; }
+  .overline { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #B4965E; font-weight: 600; margin: 0 0 6px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
+    font-size: 32px; line-height: 40px; margin: 0 0 10px; color: #C9A966;
+  }
+  .intro { color: #C5B9C6; font-size: 17px; margin: 0; }
+
+  .stores { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 0 0 12px; }
+  .store {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 200px; min-height: 56px; padding: 10px 24px; border-radius: 999px;
+    font-weight: 600; font-size: 16px; text-decoration: none; text-align: center;
+  }
+  .store small { display: block; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .store.primary { background: #C9A966; color: #171020; }
+  .store.primary:active { background: #B4965E; }
+  .store.secondary { border: 1px solid rgba(201,169,102,.6); color: #F5F0E7; }
+  .store.soon { border-color: #3A2F45; color: #C5B9C6; cursor: default; pointer-events: none; }
+  .beta { text-align: center; font-size: 15px; color: #C5B9C6; margin: 0 0 36px; }
+  .beta a { color: #C9A966; }
+  .spacer { margin-bottom: 36px; }
+
+  h2 {
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #B4965E;
+    font-weight: 600; margin: 0 0 12px; text-align: center;
+  }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 40px; }
+  .card {
+    background: #281F34; border-radius: 16px; padding: 20px 18px;
+    border: 1px solid rgba(201,169,102,.25);
+  }
+  .card h3 {
+    font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 20px;
+    line-height: 26px; margin: 0 0 6px; color: #F5F0E7;
+  }
+  .card p { margin: 0; color: #C5B9C6; font-size: 15px; }
+
+  .shots {
+    display: flex; gap: 16px; margin: 0 0 40px;
+    overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x mandatory;
+  }
+  .shots img {
+    height: 360px; max-height: 360px; width: auto; border-radius: 16px; flex: none;
+    scroll-snap-align: center; border: 1px solid #3A2F45;
+  }
+  /* Centred when they fit, scrollable from the first one when they don't. */
+  .shots img:first-child { margin-left: auto; }
+  .shots img:last-child { margin-right: auto; }
+  body > main { min-width: 0; }
+
+  .qr { text-align: center; margin: 0 0 40px; }
+  .qr img { width: 180px; height: 180px; border-radius: 10px; background: #FFFFFF; padding: 0; }
+  .qr p { color: #C5B9C6; font-size: 14px; margin: 8px 0 0; }
+
+  footer { border-top: 1px solid #3A2F45; padding-top: 20px; font-size: 13px; color: #C5B9C6; text-align: center; }
+  footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+  footer a { color: #C5B9C6; display: inline-block; padding: 12px 6px; min-height: 44px; }
+  footer .elsewhere a {
+    color: #F5F0E7; text-decoration: none; padding: 10px 14px; border-radius: 999px; background: #281F34;
+    display: inline-flex; align-items: center;
+  }
+  footer .elsewhere { margin: 0 0 12px; gap: 8px; }
+  footer p { margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img class="badge" src="/email/lhm-email-badge-600.png" alt="LHM – Lovewave Harmony Music" width="120" height="120">
+    <p class="overline">The LHM app</p>
+    <h1>LHM — the home of Lovewave Harmony Music</h1>
+    <p class="intro">Original Soul &amp; Motown. Free to listen, pay to belong.</p>
+  </header>
+
+  <div class="stores">
+    <a class="store primary" id="store-app-store" href="https://apps.apple.com/app/id6842094799">
+      <small>Download on the</small>App Store
+    </a>
+    <a class="store secondary soon" id="store-play" href="#" aria-disabled="true">
+      <small>Get it on</small>Google Play<small class="soon-note">Coming soon</small>
+    </a>
+  </div>
+  <p class="beta" id="testflight" hidden>Early access: <a id="testflight-link" href="#">join the TestFlight beta</a></p>
+  <div class="spacer" aria-hidden="true"></div>
+
+  <section aria-labelledby="features">
+    <h2 id="features">What's inside</h2>
+    <div class="features">
+      <article class="card">
+        <h3>300+ songs, free</h3>
+        <p>Every regular song in full, as often as you like — no ads, just a free account.</p>
+      </article>
+      <article class="card">
+        <h3>Dedicate a song</h3>
+        <p>Send a song with your own message to someone who matters to you.</p>
+      </article>
+      <article class="card">
+        <h3>Supporter moments</h3>
+        <p>Supporters get a greeting and a playlist made for their birthday and special days.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="screens">
+    <h2 id="screens">A look inside</h2>
+    <div class="shots">
+      <img src="/app/img/01-home.png" alt="The LHM Home screen with the latest release and playlists" width="496" height="1080" loading="lazy" decoding="async">
+      <img src="/app/img/04-dedicate.png" alt="Dedicate this song: a personal message with a song" width="496" height="1080" loading="lazy" decoding="async">
+      <img src="/app/img/05-moment.png" alt="A special-day greeting card with a playlist on the Home screen" width="496" height="1080" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <section class="qr" aria-labelledby="scan">
+    <h2 id="scan">On your computer?</h2>
+    <img src="/app/img/qr-app.png" alt="QR code that opens the LHM app in your phone's app store" width="180" height="180" loading="lazy" decoding="async">
+    <p>Scan with your phone's camera to get LHM.</p>
+  </section>
+
+  <footer>
+    <nav class="elsewhere" aria-label="LHM elsewhere">
+      <a href="https://open.spotify.com/artist/5fDZkrsPKVnvQgG6z6aLtE" rel="noopener">Spotify</a>
+      <a href="https://music.apple.com/se/artist/lovewave-harmony-music/1883224836" rel="noopener">Apple Music</a>
+      <a href="https://music.amazon.com/artists/B0GRMDDGT2/lovewave-harmony-music" rel="noopener">Amazon Music</a>
+      <a href="https://www.youtube.com/@LovewaveHarmonyMusic" rel="noopener">YouTube</a>
+      <a href="https://www.facebook.com/LovewaveHarmonyMusic/" rel="noopener">Facebook</a>
+      <a href="https://www.instagram.com/LovewaveHarmonyMusic/" rel="noopener">Instagram</a>
+    </nav>
+    <nav aria-label="Legal and help">
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Use</a>
+      <a href="/support/">Support</a>
+    </nav>
+    <p>Lovewave Harmony Music</p>
+  </footer>
+</main>
+</body>
+</html>
