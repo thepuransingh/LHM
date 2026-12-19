@@ -104,9 +104,9 @@
     <a class="btn primary" id="open-app" href="#">Open in LHM</a>
     <div class="stores">
       <p>New to LHM? It’s free.</p>
-      <a class="btn outline" id="ios" href="https://lovewaveharmonymusic.com/" rel="noopener">Get LHM free on the App Store</a>
-      <a class="btn outline" id="android" href="https://lovewaveharmonymusic.com/" rel="noopener">Get LHM free on Google Play</a>
-      <p class="muted" id="stores-soon">LHM arrives in the stores soon.</p>
+      <a class="btn outline" id="ios" href="https://apps.apple.com/app/id6842094799" rel="noopener">Get LHM free on the App Store</a>
+      <a class="btn outline" id="android" href="#" rel="noopener" hidden>Get LHM free on Google Play</a>
+      <p class="muted" id="android-soon">LHM for Android is coming soon.</p>
     </div>
   </section>
 
@@ -127,6 +127,10 @@
 (function () {
   'use strict';
   var FUNCTION_URL = 'https://edobnujwlfgrxbledwcb.supabase.co/functions/v1/get-dedication';
+  // Store pages when the server sends none (Supabase secrets APP_STORE_URL / PLAY_STORE_URL).
+  // Keep APP_STORE_URL = docs/web/site/app/smart-link.js. PLAY_URL '' = Android not live yet.
+  var APP_STORE_URL = 'https://apps.apple.com/app/id6842094799';
+  var PLAY_URL = '';
   var ACCENTS = { // = occasionAccents in src/theme/tokens.ts (Supporters' cards only)
     birthday: '#E3C47E', anniversary: '#C98B8B', just_because: '#C9A966',
     christmas: '#7FBF95', thinking_of_you: '#A99BD3', custom: '#C9A966'
@@ -167,12 +171,14 @@
 
     $('open-app').href = d.appLink;
     var stores = d.storeLinks || {};
-    if (stores.ios) $('ios').href = stores.ios;
-    if (stores.android) $('android').href = stores.android;
-    $('stores-soon').hidden = !!(stores.ios || stores.android);
+    var ios = stores.ios || APP_STORE_URL, android = stores.android || PLAY_URL;
+    $('ios').href = ios;
+    if (android) $('android').href = android;
+    $('android').hidden = !android;
+    $('android-soon').hidden = !!android;
     var ua = navigator.userAgent;
     if (/android/i.test(ua)) $('ios').hidden = true;
-    else if (/iphone|ipad|ipod/i.test(ua)) $('android').hidden = true;
+    else if (/iphone|ipad|ipod/i.test(ua)) { $('android').hidden = true; $('android-soon').hidden = true; }
 
     if (d.previewUrl) setupPlayer(d.previewUrl, d.previewStartSec || 0, d.previewSeconds || 90);
     show('card-wrap');
